@@ -5,13 +5,17 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+// Slightly darker tint for better contrast on light backgrounds (older-friendly).
+const tintColorLight = '#0a5a7a';
+// In dark mode, avoid pure white tint because many components use `backgroundColor: tint` + white text.
+// Use a softer accent with good contrast on dark backgrounds.
+const tintColorDark = '#60a5fa';
 
 export const Colors = {
   light: {
     text: '#11181C',
-    background: '#fff',
+    // Off-white background reduces glare for older users.
+    background: '#FAFAFA',
     tint: tintColorLight,
     icon: '#687076',
     tabIconDefault: '#687076',

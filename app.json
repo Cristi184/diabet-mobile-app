@@ -1,15 +1,16 @@
 {
   "expo": {
-    "name": "Diabet",
-    "slug": "Diabet",
+    "name": "Glucontrol",
+    "slug": "glucontrol",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "diabet",
+    "scheme": "glucontrol",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.crosty342.glucontrol"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +20,14 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "package": "com.crosty342.glucontrol",
+      "versionCode": 2,
+      "permissions": [
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "output": "static",
@@ -38,11 +46,28 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      "@react-native-community/datetimepicker",
+      "expo-notifications",
+      "expo-speech-recognition",
+      "react-native-iap",
+      [
+        "./plugins/with-simplera-notification-listener",
+        {
+          "packageHint": "simplera"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "df2db54d-1e4a-4f1e-b9b7-d135a52bedbb"
+      }
+    },
+    "owner": "crosty342"
   }
 }
