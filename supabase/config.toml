@@ -1,0 +1,9 @@
+# Minimal config pentru Supabase CLI (db push).
+# Proiectul remote se leagă cu: supabase link --project-ref bxhrkgyfpepniulhvgqh
+project_id = "diabet-mobile-app"
+
+[db]
+major_version = 15
+
+[db.migrations]
+enabled = true
