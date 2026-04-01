@@ -21,6 +21,7 @@ import { ThemedView } from "@/components/themed-view";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
 import { useAuth } from "@/contexts/auth";
+import { useSubscription } from "@/contexts/subscription";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import {
     labAIAPI,
@@ -112,6 +113,7 @@ function coerceNullableNumber(value: unknown): number | null {
 export default function LogsScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const { hasHealthDataConsent } = useAuth();
+  const { checkAndConsume, aiMealUsesLeft, isSubscribed } = useSubscription();
   const {
     unit,
     hydrationError,
@@ -1051,6 +1053,13 @@ export default function LogsScreen() {
                   <ThemedText style={{ opacity: 0.75 }}>
                     Din descriere, din poză (galerie/cameră) sau ambele.
                   </ThemedText>
+                  {!isSubscribed && (
+                    <ThemedText style={{ fontSize: 13, opacity: 0.6, marginTop: 2 }}>
+                      {aiMealUsesLeft > 0
+                        ? `${aiMealUsesLeft} utilizări gratuite rămase`
+                        : "Utilizări gratuite epuizate · Abonează-te"}
+                    </ThemedText>
+                  )}
                 </View>
               </View>
 
@@ -1296,6 +1305,9 @@ export default function LogsScreen() {
                   mealAiLoading || (!mealAiText.trim() && !mealPhotoUri)
                 }
                 onPress={async () => {
+                  const allowed = await checkAndConsume("ai_meal");
+                  if (!allowed) return;
+
                   setMealAiLoading(true);
                   setMealAiError(null);
                   try {

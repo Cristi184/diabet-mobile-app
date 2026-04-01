@@ -10,6 +10,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 
 import { AuthProvider } from "@/contexts/auth";
+import { SubscriptionProvider } from "@/contexts/subscription";
+import { PaywallModal } from "@/components/paywall-modal";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import {
     addNotificationHrefListener,
@@ -67,15 +69,18 @@ export default function RootLayout() {
       <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
         <AuthProvider>
           <AppStoreProvider>
-            <Stack screenOptions={{ headerShown: false }}>
-              <Stack.Screen name="index" />
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen
-                name="modal"
-                options={{ presentation: "modal", title: "Modal" }}
-              />
-            </Stack>
-            <StatusBar style="auto" />
+            <SubscriptionProvider>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen name="index" />
+                <Stack.Screen name="(tabs)" />
+                <Stack.Screen
+                  name="modal"
+                  options={{ presentation: "modal", title: "Modal" }}
+                />
+              </Stack>
+              <PaywallModal />
+              <StatusBar style="auto" />
+            </SubscriptionProvider>
           </AppStoreProvider>
         </AuthProvider>
       </ThemeProvider>
