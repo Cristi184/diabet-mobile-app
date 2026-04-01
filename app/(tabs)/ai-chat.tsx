@@ -20,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { IconSymbol } from "@/components/ui/icon-symbol";
 import { Colors } from "@/constants/theme";
+import { useSubscription } from "@/contexts/subscription";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { useAppStore } from "@/store/app-store";
 import { formatDateTime } from "@/utils/datetime";
@@ -43,6 +44,7 @@ export default function AIChatScreen() {
   const colorScheme = useColorScheme() ?? "light";
   const tint = Colors[colorScheme].tint;
   const insets = useSafeAreaInsets();
+  const { checkAndConsume, aiChatUsesLeft, isSubscribed } = useSubscription();
 
   const [text, setText] = useState("");
   const [attachedImageUri, setAttachedImageUri] = useState<string | null>(null);
@@ -120,6 +122,13 @@ export default function AIChatScreen() {
         <ThemedText style={{ opacity: 0.75 }}>
           Asistent pentru glucoză, mese și tratamente
         </ThemedText>
+        {!isSubscribed && (
+          <ThemedText style={{ fontSize: 13, opacity: 0.6, marginTop: 2 }}>
+            {aiChatUsesLeft > 0
+              ? `${aiChatUsesLeft} utilizări gratuite rămase`
+              : "Utilizări gratuite epuizate · Abonează-te"}
+          </ThemedText>
+        )}
       </View>
 
       <KeyboardAvoidingView
@@ -382,6 +391,9 @@ export default function AIChatScreen() {
               disabled={!canSend || sending}
               onPress={() => {
                 (async () => {
+                  const allowed = await checkAndConsume("ai_chat");
+                  if (!allowed) return;
+
                   const messageText = text.trim();
                   const imageUri = attachedImageUri;
                   const hasImage = !!imageUri;
