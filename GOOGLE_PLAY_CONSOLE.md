@@ -8,6 +8,9 @@ Project-specific values:
 - Android package: `com.crosty342.glucontrol`
 - Current app version: `1.0.0`
 - Production build profile: `production`
+- Subscription product IDs:
+  - `com.crosty342.glucontrol.ai_monthly`
+  - `com.crosty342.glucontrol.ai_yearly`
 
 ## 1. What you need first
 
@@ -146,6 +149,16 @@ Use this before every Play submission:
 
 - `npm install`
 - `npm run lint`
+- Create/update the Play subscriptions:
+  - `com.crosty342.glucontrol.ai_monthly`
+  - `com.crosty342.glucontrol.ai_yearly`
+- Run the latest Supabase migration:
+  - `npx supabase db push`
+- Set Edge Function secrets for Play verification:
+  - `supabase secrets set GOOGLE_PLAY_PACKAGE_NAME=com.crosty342.glucontrol`
+  - `supabase secrets set GOOGLE_PLAY_SERVICE_ACCOUNT_KEY='{"type":"service_account",...}'`
+- Deploy the purchase-verification function:
+  - `npx supabase functions deploy app_adf262f319_verify_purchase`
 - Confirm app version in `app.json`
 - Increase `android.versionCode`
 - Build with `eas build --profile production --platform android`
@@ -174,7 +187,35 @@ List builds:
 eas build:list
 ```
 
-## 11. Common mistakes to avoid
+Deploy Play purchase verification function:
+
+```bash
+npx supabase functions deploy app_adf262f319_verify_purchase
+```
+
+Push DB migrations:
+
+```bash
+npx supabase db push
+```
+
+## 11. Google Play verification setup
+
+The `app_adf262f319_verify_purchase` Edge Function now verifies Android subscriptions with Google Play Developer API `purchases.subscriptionsv2.get`.
+
+Before deployment:
+
+1. Create a Google Cloud service account with access to the Android Publisher API.
+2. Link that service account in Google Play Console with permission to view app information and manage orders/subscriptions for `com.crosty342.glucontrol`.
+3. Store the full JSON key in Supabase Edge Function secrets as `GOOGLE_PLAY_SERVICE_ACCOUNT_KEY`.
+4. Set `GOOGLE_PLAY_PACKAGE_NAME=com.crosty342.glucontrol`.
+
+Notes:
+
+- Store the full JSON object as the secret value, including the escaped `private_key`.
+- The Edge Function rejects tokens that do not match the expected product ID or that are no longer active in Google Play.
+
+## 12. Common mistakes to avoid
 
 - Uploading an `APK` instead of an `AAB`
 - Forgetting to increase Android `versionCode`
@@ -182,6 +223,6 @@ eas build:list
 - Leaving Data safety or policy forms incomplete
 - Using a different application ID than `com.crosty342.glucontrol`
 
-## 12. Suggested next improvement
+## 13. Suggested next improvement
 
 To make future releases easier, consider adding automatic Android version increments in `eas.json` for the `production` profile.

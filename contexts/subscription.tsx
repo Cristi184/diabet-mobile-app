@@ -1,5 +1,5 @@
 /**
- * Subscription context — tracks AI subscription status and free-use counters.
+ * Subscription context — tracks paid/manual AI access and free-use counters.
  *
  * Free tier: 3 uses each for AI Chat and AI Meal Interpretation.
  * After that, a subscription (monthly or yearly) is required.
@@ -21,7 +21,7 @@ import {
   initConnection,
   purchaseErrorListener,
   purchaseUpdatedListener,
-  requestSubscription,
+  requestPurchase,
   type ProductPurchase,
   type PurchaseError,
 } from "react-native-iap";
@@ -46,6 +46,7 @@ export type PaywallFeature = AiFeature | null;
 // ---------------------------------------------------------------------------
 type SubscriptionRow = {
   is_subscribed: boolean;
+  has_free_ai_access: boolean;
   subscription_expires_at: string | null;
   ai_chat_uses_count: number;
   ai_meal_uses_count: number;
@@ -113,7 +114,7 @@ export function SubscriptionProvider({
       const { data, error } = await supabase
         .from("user_subscriptions")
         .select(
-          "is_subscribed, subscription_expires_at, ai_chat_uses_count, ai_meal_uses_count",
+          "is_subscribed, has_free_ai_access, subscription_expires_at, ai_chat_uses_count, ai_meal_uses_count",
         )
         .eq("user_id", userId)
         .maybeSingle();
@@ -126,6 +127,7 @@ export function SubscriptionProvider({
       setRow(
         data ?? {
           is_subscribed: false,
+          has_free_ai_access: false,
           subscription_expires_at: null,
           ai_chat_uses_count: 0,
           ai_meal_uses_count: 0,
@@ -224,6 +226,7 @@ export function SubscriptionProvider({
   // Derived state
   // ---------------------------------------------------------------------------
   const isSubscribed = useMemo(() => {
+    if (row?.has_free_ai_access) return true;
     if (!row?.is_subscribed) return false;
     if (!row.subscription_expires_at) return false;
     return new Date(row.subscription_expires_at) > new Date();
@@ -287,6 +290,7 @@ export function SubscriptionProvider({
           ? { ...prev, [countField]: currentCount + 1 }
           : {
               is_subscribed: false,
+              has_free_ai_access: false,
               subscription_expires_at: null,
               ai_chat_uses_count:
                 feature === "ai_chat" ? 1 : 0,
@@ -315,7 +319,14 @@ export function SubscriptionProvider({
   // ---------------------------------------------------------------------------
   const purchaseSubscription = useCallback(async (productId: string) => {
     if (Platform.OS !== "android") return;
-    await requestSubscription({ sku: productId });
+    await requestPurchase({
+      type: "subs",
+      request: {
+        android: {
+          skus: [productId],
+        },
+      },
+    });
   }, []);
 
   const restorePurchases = useCallback(async () => {

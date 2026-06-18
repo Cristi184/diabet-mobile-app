@@ -6,13 +6,15 @@
     "node": ">=20.0.0"
   },
   "scripts": {
-    "start": "NODE_OPTIONS=--require=./node-polyfills.cjs expo start",
-    "start:dev": "NODE_OPTIONS=--require=./node-polyfills.cjs expo start --dev-client",
+    "start": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs expo start",
+    "start:dev": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs expo start --dev-client",
+    "prebuild": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs expo prebuild",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "NODE_OPTIONS=--require=./node-polyfills.cjs expo start --android",
-    "android:release": "NODE_OPTIONS= npx expo run:android --variant release --no-install",
-    "ios": "NODE_OPTIONS=--require=./node-polyfills.cjs expo start --ios",
-    "web": "NODE_OPTIONS=--require=./node-polyfills.cjs expo start --web",
+    "android": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs expo start --android",
+    "run:android": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs npx expo run:android",
+    "android:release": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs npx expo run:android --variant release --no-install",
+    "ios": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs expo start --ios",
+    "web": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs expo start --web",
     "lint": "expo lint",
     "supabase:push": "npx supabase db push"
   },

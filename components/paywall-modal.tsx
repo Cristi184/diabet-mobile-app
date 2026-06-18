@@ -15,7 +15,10 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { getSubscriptions, type Subscription } from "react-native-iap";
+import {
+  fetchProducts,
+  type ProductSubscription,
+} from "react-native-iap";
 
 import { ThemedText } from "@/components/themed-text";
 import { Colors } from "@/constants/theme";
@@ -51,7 +54,7 @@ function PaywallModalInner() {
     restorePurchases,
   } = useSubscription();
 
-  const [products, setProducts] = useState<Subscription[]>([]);
+  const [products, setProducts] = useState<ProductSubscription[]>([]);
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [purchasing, setPurchasing] = useState<string | null>(null);
   const [restoring, setRestoring] = useState(false);
@@ -74,9 +77,11 @@ function PaywallModalInner() {
     let cancelled = false;
     setLoadingProducts(true);
 
-    getSubscriptions({ skus: AI_SUBSCRIPTION_SKUS })
+    fetchProducts({ skus: AI_SUBSCRIPTION_SKUS, type: "subs" })
       .then((subs) => {
-        if (!cancelled) setProducts(subs as Subscription[]);
+        if (!cancelled) {
+          setProducts((subs ?? []) as ProductSubscription[]);
+        }
       })
       .catch(() => {
         if (!cancelled) setProducts([]);

@@ -58,14 +58,18 @@ Pași:
 1. Regenerează proiectul Android după update de config plugin:
 
 ```bash
-npx expo prebuild -p android
+nvm use
+npm run prebuild -- -p android
 ```
 
 2. Rulează dev build pe device:
 
 ```bash
-npx expo run:android
+nvm use
+npm run run:android
 ```
+
+Dacă vezi eroarea `configs.toReversed is not a function`, shell-ul a pornit cu un Node prea vechi. Proiectul are `.nvmrc` și trebuie rulat cu `node >= 20`.
 
 3. Activează access în telefon:
 - `Settings -> Notifications -> Notification access`
