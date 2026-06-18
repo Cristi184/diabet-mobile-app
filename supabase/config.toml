@@ -1,5 +1,5 @@
-# Minimal config pentru Supabase CLI (db push).
-# Proiectul remote se leagă cu: supabase link --project-ref bxhrkgyfpepniulhvgqh
+# Minimal config for Supabase CLI (db push).
+# Link your remote project: supabase link --project-ref <your-project-ref>
 project_id = "diabet-mobile-app"
 
 [db]

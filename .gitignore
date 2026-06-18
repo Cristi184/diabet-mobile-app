@@ -33,6 +33,20 @@ yarn-error.*
 # local env files
 .env
 .env*.local
+!.env.example
+
+# IDE / editor
+.idea/
+.cursor/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Supabase CLI local state (project ref, pooler URL, etc.)
+supabase/.temp/
+
+# accidental nested project copy (IntelliJ / local workspace)
+Diabet-mobile-app/
 
 # typescript
 *.tsbuildinfo

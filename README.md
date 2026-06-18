@@ -10,7 +10,15 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npm install
    ```
 
-2. Start the app
+2. Configure environment variables
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   Set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` from your Supabase project (Dashboard → Project Settings → API).
+
+3. Start the app
 
    ```bash
    npx expo start
@@ -68,8 +76,10 @@ Migrations: `supabase/migrations/20260216200000_compliance_consents_rls.sql` and
 
 ### Environment variables
 
+See `.env.example` for the client variables. Copy it to `.env` and fill in your values.
+
 - **Client only** (Expo): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Set these in `.env` or in your build environment. The app uses the anon key only; **never** use `SUPABASE_SERVICE_ROLE_KEY` in the client.
-- **Server / Edge Functions**: If you add server-side logic (e.g. delete user), use `SUPABASE_SERVICE_ROLE_KEY` only in that server/Edge Function environment, never in the app bundle.
+- **Server / Edge Functions**: If you add server-side logic (e.g. delete user), use `SUPABASE_SERVICE_ROLE_KEY` only in that server/Edge Function environment, never in the app bundle. Set secrets with `supabase secrets set` — do not commit them.
 
 ### Data subject rights
 
