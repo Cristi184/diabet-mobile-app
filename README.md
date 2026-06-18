@@ -1,6 +1,18 @@
-# Welcome to your Expo app 👋
+# Glucontrol
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicație mobilă (React Native / Expo) pentru pacienți cu diabet: monitorizare glicemie, jurnale (mese, tratamente, analize), plan de tratament și asistent AI.
+
+## Screenshots
+
+| Acasă | Jurnal mese | Tratament |
+| --- | --- | --- |
+| ![Acasă — grafic glucoză și rezumat](assets/screenshots/home.png) | ![Jurnal mese cu interpretare AI](assets/screenshots/meals.png) | ![Jurnal tratament — insulină și medicație](assets/screenshots/treatment.png) |
+
+| Plan tratament | Chat AI |
+| --- | --- |
+| ![Plan de tratament](assets/screenshots/treatment-plan.png) | ![Chat AI — asistent glucoză și mese](assets/screenshots/ai-chat.png) |
+
+_Screenshots use demo data only._
 
 ## Get started
 
