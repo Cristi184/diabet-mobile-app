@@ -6,7 +6,7 @@ Aplicație mobilă (React Native / Expo) pentru pacienți cu diabet: monitorizar
 
 | Acasă | Jurnal mese | Tratament |
 | --- | --- | --- |
-| ![Acasă — grafic glucoză și rezumat](assets/screenshots/home.png) | ![Jurnal mese cu interpretare AI](assets/screenshots/meals.png) | ![Jurnal tratament — insulină și medicație](assets/screenshots/treatment.png) |
+| ![Acasă — grafic glucoză și acțiuni rapide](assets/screenshots/home.png) | ![Jurnal mese — interpretare AI](assets/screenshots/meals.png) | ![Jurnal tratament — insulină și doză](assets/screenshots/treatment.png) |
 
 | Plan tratament | Chat AI |
 | --- | --- |
