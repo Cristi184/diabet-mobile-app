@@ -38,9 +38,12 @@ yarn-error.*
 # IDE / editor
 .idea/
 .cursor/
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
+.vscode/
+
+# Local / internal docs (not for public repo)
+.nvmrc
+DEV_BUILD.md
+GOOGLE_PLAY_CONSOLE.md
 
 # Supabase CLI local state (project ref, pooler URL, etc.)
 supabase/.temp/
