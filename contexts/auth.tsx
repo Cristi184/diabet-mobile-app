@@ -7,6 +7,10 @@ import React, {
     useState,
 } from "react";
 
+import * as Linking from "expo-linking";
+
+import { passwordRecovery, getRecoveryRedirect, scrubRecoveryUrl, restoreInterruptedRecovery } from "@/lib/recovery-client";
+import type { RecoveryState } from "@/lib/password-recovery";
 import type { Session, User } from "@supabase/supabase-js";
 
 import { consentAPI } from "@/lib/api";
@@ -14,6 +18,7 @@ import { supabase, type UserRole } from "@/lib/supabase";
 
 type AuthContextValue = {
   initializing: boolean;
+  recovery: RecoveryState;
   session: Session | null;
   user: User | null;
   role: UserRole | null;
@@ -99,6 +104,7 @@ function isPoliciesAccepted(user: User | null) {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [recovery, setRecovery] = useState(passwordRecovery.state);
   const [initializing, setInitializing] = useState(true);
   const [session, setSession] = useState<Session | null>(null);
   const [hasHealthDataConsent, setHasHealthDataConsent] = useState<
@@ -123,24 +129,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let mounted = true;
 
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      setSession(data.session ?? null);
-      setInitializing(false);
+    const stopRecovery = passwordRecovery.subscribe(state => { if (mounted) setRecovery(state); });
+    const handleUrl = async (url: string) => {
+      await passwordRecovery.open(url, getRecoveryRedirect(), scrubRecoveryUrl);
+    };
+    const linking = Linking.addEventListener('url', ({ url }) => {
+      void handleUrl(url).catch(() => passwordRecovery.restoreInterruptedRecovery());
     });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session ?? null);
-      setInitializing(false);
+    let authRevision = 0;
+    const { data: sub } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!mounted) return;
+      authRevision++;
+      // Callback stays synchronous: awaiting Auth methods here can deadlock the SDK.
+      passwordRecovery.onAuthEvent(event, nextSession?.user.id);
+      setSession(nextSession ?? null);
+    });
+    void (async () => {
+      try {
+        await restoreInterruptedRecovery();
+        const initialUrl = await Linking.getInitialURL();
+        if (initialUrl) await handleUrl(initialUrl);
+        const revision = authRevision;
+        const { data } = await supabase.auth.getSession();
+        if (mounted && revision === authRevision) setSession(data.session ?? null);
+      } finally {
+        if (mounted) setInitializing(false);
+      }
+    })().catch(() => {
+      // Fail closed if initialization or recovery-marker storage cannot be read.
+      passwordRecovery.restoreInterruptedRecovery();
+      if (mounted) setInitializing(false);
     });
 
     return () => {
       mounted = false;
+      stopRecovery();
+      linking.remove();
       sub.subscription.unsubscribe();
     };
   }, []);
 
-  const user = session?.user ?? null;
+  const visibleSession = !initializing && recovery.phase === "idle" ? session : null;
+  const user = visibleSession?.user ?? null;
   const role = useMemo(() => roleFromUser(user), [user]);
 
   useEffect(() => {
@@ -236,8 +266,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resetPassword: AuthContextValue["resetPassword"] = async (email) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
-    if (error) throw error;
+    await passwordRecovery.request(email, getRecoveryRedirect());
   };
 
   const updateProfile: AuthContextValue["updateProfile"] = async (updates) => {
@@ -330,10 +359,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut();
   };
 
-  const value = useMemo<AuthContextValue>(
-    () => ({
+  const value: AuthContextValue = {
       initializing,
-      session,
+      recovery,
+      session: visibleSession,
       user,
       role,
       isPatientOnboarded,
@@ -347,18 +376,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       updateProfile,
       updatePassword,
       deleteAccount,
-    }),
-    [
-      initializing,
-      session,
-      user,
-      role,
-      isPatientOnboarded,
-      isPatientPoliciesAccepted,
-      hasHealthDataConsent,
-      refreshHealthConsent,
-    ],
-  );
+    };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

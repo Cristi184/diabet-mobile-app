@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { normalizeEmail, recoveryMessage } from '@/lib/password-recovery';
 
 import { ThemedText } from '@/components/themed-text';
 import { Colors } from '@/constants/theme';
@@ -15,12 +17,13 @@ export default function ResetPasswordScreen() {
   const tint = Colors[colorScheme].tint;
   const insets = useSafeAreaInsets();
 
+  const submitting = useRef(false);
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
-  const canSubmit = useMemo(() => email.trim().length > 0, [email]);
+  const canSubmit = useMemo(() => { try { normalizeEmail(email); return true; } catch { return false; } }, [email]);
 
   return (
     <View style={[styles.screen, { backgroundColor: Colors[colorScheme].background, paddingTop: insets.top + 18 }]}>
@@ -40,6 +43,7 @@ export default function ResetPasswordScreen() {
             style={[styles.input, { color: Colors[colorScheme].text, borderColor: 'rgba(127,127,127,0.25)' }]}
           />
 
+          {email.length > 0 && !canSubmit ? <ThemedText style={{ color: '#ef4444' }}>Introdu o adresă de email validă.</ThemedText> : null}
           {error ? <ThemedText style={{ color: '#ef4444' }}>{error}</ThemedText> : null}
           {success ? <ThemedText style={{ color: '#22c55e' }}>{success}</ThemedText> : null}
 
@@ -47,15 +51,18 @@ export default function ResetPasswordScreen() {
             accessibilityRole="button"
             disabled={!canSubmit || busy}
             onPress={async () => {
+              if (submitting.current) return;
+              submitting.current = true;
               setError(null);
               setSuccess(null);
               setBusy(true);
               try {
                 await resetPassword(email);
-                setSuccess('Email trimis. Verifică inbox-ul (și spam).');
+                setSuccess(recoveryMessage);
               } catch (e) {
                 setError(e instanceof Error ? e.message : 'Eroare la resetare');
               } finally {
+                submitting.current = false;
                 setBusy(false);
               }
             }}

@@ -16,7 +16,9 @@
     "ios": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs expo start --ios",
     "web": "NODE_BINARY=$npm_node_execpath NODE_OPTIONS=--require=$PWD/node-polyfills.cjs expo start --web",
     "lint": "expo lint",
-    "supabase:push": "npx supabase db push"
+    "supabase:push": "npx supabase db push",
+    "test:recovery": "node --test tests/password-recovery.test.cjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.3",
@@ -25,7 +27,7 @@
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
-    "@supabase/supabase-js": "^2.89.0",
+    "@supabase/supabase-js": "2.95.3",
     "date-fns": "^4.1.0",
     "expo": "~54.0.31",
     "expo-auth-session": "^7.0.10",
@@ -41,6 +43,7 @@
     "expo-notifications": "~0.32.16",
     "expo-print": "^15.0.8",
     "expo-router": "~6.0.21",
+    "expo-secure-store": "15.0.8",
     "expo-sharing": "^14.0.8",
     "expo-speech-recognition": "^3.1.0",
     "expo-splash-screen": "~31.0.13",

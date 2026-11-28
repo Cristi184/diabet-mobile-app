@@ -1,6 +1,7 @@
-import { Tabs } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
 
+import { useAuth } from '@/contexts/auth';
 import { HapticTab } from '@/components/haptic-tab';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Colors } from '@/constants/theme';
@@ -8,9 +9,14 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useAppStore } from '@/store/app-store';
 
 export default function TabLayout() {
+  const { initializing, session, recovery } = useAuth();
   const colorScheme = useColorScheme();
   const { careTeam, unreadDoctorMessages } = useAppStore();
   const hasDoctorConnection = careTeam.some((member) => member.role === 'Doctor');
+
+  if (initializing) return null;
+  if (recovery.phase !== "idle") return <Redirect href="/recover-password" />;
+  if (!session) return <Redirect href="/(auth)/login" />;
 
   return (
     <Tabs
