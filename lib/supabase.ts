@@ -1,6 +1,6 @@
 import "react-native-url-polyfill/auto";
 
-import AsyncStorage from "@react-native-async-storage/async-storage";
+import { authStorage } from "./auth-storage";
 import { createClient } from "@supabase/supabase-js";
 
 // Use env vars for client (EXPO_PUBLIC_*). Never use SUPABASE_SERVICE_ROLE_KEY in the app.
@@ -24,10 +24,11 @@ export const supabaseAnonKey = supabaseAnonKeyEnv;
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
-    storage: AsyncStorage,
+    storage: authStorage,
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
+    flowType: "pkce",
   },
 });
 

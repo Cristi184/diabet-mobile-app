@@ -11,6 +11,7 @@ import { useAppStore } from "@/store/app-store";
 export default function Index() {
   const {
     initializing,
+    recovery,
     session,
     role,
     isPatientOnboarded,
@@ -23,6 +24,7 @@ export default function Index() {
 
   useEffect(() => {
     if (initializing) return;
+    if (recovery.phase !== "idle") { router.replace("/recover-password"); return; }
     if (session && role === "patient") {
       if (!isPatientOnboarded) router.replace("/(auth)/onboarding");
       else if (!isPatientPoliciesAccepted) router.replace("/(auth)/policies");
@@ -34,6 +36,7 @@ export default function Index() {
     }
     router.replace("/(auth)/login");
   }, [
+    recovery.phase,
     initializing,
     session,
     role,

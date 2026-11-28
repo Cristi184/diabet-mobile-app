@@ -56,7 +56,8 @@
         {
           "packageHint": "simplera"
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

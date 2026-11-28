@@ -9,6 +9,7 @@ import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 
+import { RecoveryNavigation } from "@/components/recovery-navigation";
 import { AuthProvider } from "@/contexts/auth";
 import { SubscriptionProvider } from "@/contexts/subscription";
 import { PaywallModal } from "@/components/paywall-modal";
@@ -70,6 +71,7 @@ export default function RootLayout() {
         <AuthProvider>
           <AppStoreProvider>
             <SubscriptionProvider>
+              <RecoveryNavigation>
               <Stack screenOptions={{ headerShown: false }}>
                 <Stack.Screen name="index" />
                 <Stack.Screen name="(tabs)" />
@@ -78,6 +80,7 @@ export default function RootLayout() {
                   options={{ presentation: "modal", title: "Modal" }}
                 />
               </Stack>
+              </RecoveryNavigation>
               <PaywallModal />
               <StatusBar style="auto" />
             </SubscriptionProvider>
